@@ -1,7 +1,11 @@
 /* ============================================================
-   SALAMA — app.js (v1.0)
-   Rebuild propre — Design B « Chaleur malgache »
-   data.js et activation.js restent inchangés.
+   SALAMA — app.js (v1.1)
+   v1.1 : symptômes cochés et durée PERSISTANTS (plus de reset en
+   quittant l'onglet), résultats en mots (Très probable / Probable /
+   Piste à explorer) au lieu d'un pourcentage trompeur, carte réflexe
+   TDR dès la fièvre, drapeaux rouges grossesse, traitements habituels
+   (antibiotiques en indication seulement, jamais de dose), premiers
+   secours en haut des Médicaments. Design « Chaleur malgache » gardé.
    ============================================================ */
 
 /* ================= Aides génériques ================= */
@@ -91,6 +95,28 @@ function ageTexte(p) {
 var coches = new Set();
 var dureeSymptomes = 'aujourdhui';
 
+/* v1.1 : on garde la sélection et la durée dans le téléphone,
+   pour que la famille qui revient le lendemain retrouve tout
+   (et que le drapeau « fièvre plus de 3 jours » ne parte jamais). */
+function sauverSymptomes() {
+  try {
+    ecrireCle('salama_coches', JSON.stringify(Array.from(coches)));
+    ecrireCle('salama_duree', dureeSymptomes);
+  } catch (e) {}
+}
+function restaurerSymptomes() {
+  try {
+    var v = JSON.parse(lireCle('salama_coches', '[]'));
+    if (Array.isArray(v)) v.forEach(function (s) { coches.add(s); });
+    var d = lireCle('salama_duree', 'aujourdhui');
+    if (d === 'aujourdhui' || d === 'jours23' || d === 'plus3') {
+      dureeSymptomes = d;
+      var sel = $('dureeSymptomes');
+      if (sel) sel.value = d;
+    }
+  } catch (e) {}
+}
+
 function construireListeSymptomes() {
   var q = sansAccents($('rechercheSymptomes').value);
   var mots = q.split(/\s+/).filter(Boolean);
@@ -122,8 +148,29 @@ function majCompteur() {
   $('compteurSymptomes').textContent = n === 0 ? '' : n + ' symptôme' + (n > 1 ? 's' : '') + ' coché' + (n > 1 ? 's' : '');
 }
 
+/* v1.1 : rangée de symptômes fréquents, pour aller vite sans défiler
+   les 9 catégories. Touche = cocher / décocher, comme dans la liste. */
+var SYMPTOMES_FREQUENTS = ['fievre', 'toux', 'diarrhee', 'mal_tete', 'eruption', 'mal_ventre', 'mal_gorge', 'demangeaisons'];
+
+function rendreChips() {
+  var boite = $('chipsFrequentes');
+  if (!boite) return;
+  var noms = {};
+  categoriesSymptomes.forEach(function (cat) {
+    cat.symptomes.forEach(function (s) { noms[s.id] = s.nom; });
+  });
+  var html = SYMPTOMES_FREQUENTS.map(function (id) {
+    var actif = coches.has(id) ? ' chip-actif' : '';
+    return '<button type="button" class="chip' + actif + '" data-sym="' + id + '">' + noms[id] + '</button>';
+  }).join('');
+  boite.innerHTML = html;
+}
+
 function toutDecocher() {
   coches.clear();
+  dureeSymptomes = 'aujourdhui';
+  $('dureeSymptomes').value = 'aujourdhui';
+  sauverSymptomes();
   construireListeSymptomes();
   $('resultats').innerHTML = '';
 }
@@ -135,6 +182,16 @@ function resetSymptomes() {
   $('rechercheSymptomes').value = '';
   $('resultats').innerHTML = '';
   construireListeSymptomes();
+}
+
+/* v1.1 : les mots qui remplacent le pourcentage. Un chiffre comme
+   « 50 % » donnait un faux sentiment de certitude ; ici on reste
+   honnête : Salama oriente, le centre de santé confirme. */
+function libelleConfiance(pct, unSeulSymptome) {
+  if (unSeulSymptome) return { texte: 'Piste à explorer', classe: 'badge-gris' };
+  if (pct >= 70) return { texte: 'Très probable', classe: 'badge-vert' };
+  if (pct >= 50) return { texte: 'Probable', classe: 'badge-orange' };
+  return { texte: 'Piste à explorer', classe: 'badge-gris' };
 }
 
 /* ================= Analyse ================= */
@@ -152,12 +209,19 @@ function analyser() {
   /* 1. Drapeaux rouges (priorité absolue) */
   var draps = drapeauxRouges.filter(function (d) {
     if (d.id === 'fievre_3jours' && dureeSymptomes !== 'plus3') return false;
+    if (d.si_grossesse && (!p || !p.grossesse)) return false;   /* v1.1 : grossesse */
     if (d.age_max !== undefined && (age === null || age > d.age_max)) return false;
     return d.symptomes.every(function (s) { return ids.indexOf(s) !== -1; });
   });
   draps.forEach(function (d) {
     html += '<div class="carte grave"><h3>' + d.nom + '</h3><p>' + d.message + '</p></div>';
   });
+
+  /* 1 bis. v1.1 : réflexe TDR dès qu'il y a de la fièvre — la fièvre
+     cache souvent le palu à Ambositra, c'est LA première chose à faire. */
+  if (ids.indexOf('fievre') !== -1) {
+    html += '<div class="carte info"><p><b>Fièvre cochée : le premier réflexe est le test paludisme (TDR) au centre de santé.</b><br>La fièvre cache souvent le palu, même sans frissons — le test est rapide et le paracétamol en attendant.</p></div>';
+  }
 
   /* 2. Score de chaque maladie : 65 % couverture + 35 % spécificité, plafond 95 % */
   var poidsMax = {};
@@ -194,8 +258,10 @@ function analyser() {
   if (!top.length && !draps.length) {
     html += '<div class="carte info"><p>Pas de piste assez nette avec ces symptômes. Ajoute d\'autres symptômes ou consulte un centre de santé.</p></div>';
   }
+  var unSeul = ids.length === 1;
   top.forEach(function (s) {
-    html += '<div class="carte"><h3>' + echapper(s.t.nom) + ' <span class="badge badge-vert">' + s.pct + '%</span></h3>';
+    var conf = libelleConfiance(s.pct, unSeul);
+    html += '<div class="carte"><h3>' + echapper(s.t.nom) + ' <span class="badge ' + conf.classe + '">' + conf.texte + '</span></h3>';
     if (s.t.conseils && s.t.conseils.length) {
       html += '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>';
     }
@@ -203,8 +269,17 @@ function analyser() {
     if (s.t.medocs && s.t.medocs.length) {
       html += s.t.medocs.map(function (id) { return ligneMedoc(id, p); }).join('');
     }
+    /* v1.1 : le traitement médical habituel, en INDICATION SEULEMENT.
+       Aucune dose, jamais de « va en acheter » : le CSB ou le médecin
+       prescrit, Salama explique ce qui attend normalement. */
+    if (s.t.antibio) {
+      html += '<p class="traitement"><b>Traitement médical habituel :</b> ' + s.t.antibio + ' <span class="badge badge-orange">Sur avis médical — Salama ne les fournit pas</span></p>';
+    }
     html += '</div>';
   });
+  if (top.length) {
+    html += '<div class="disclaimer">Salama oriente, elle ne diagnostique pas : c\'est le centre de santé qui confirme. Et un antibiotique mal pris devient sans effet — jamais sans avis d\'un agent de santé.</div>';
+  }
   res.innerHTML = html;
   res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
@@ -229,9 +304,17 @@ function ligneMedoc(id, p) {
 
 /* ================= Médicaments ================= */
 function rendreMedocs() {
-  $('listeMedocs').innerHTML = MEDICAMENTS.map(function (m) {
-    return '<div class="carte" data-medoc="' + m.id + '" style="cursor:pointer;"><b>💊 ' + m.nom + '</b><p class="petit" style="margin:4px 0 0;">' + m.indication + '</p></div>';
+  /* v1.1 : les gestes d'urgence d'abord, puis les médicaments de la maison. */
+  var secours = PREMIERS_SECOURS.map(function (s) {
+    return '<div class="carte secours"><h3>' + s.titre + '</h3><ul>' +
+      s.lignes.map(function (l) { return '<li>' + l + '</li>'; }).join('') + '</ul></div>';
   }).join('');
+  $('listeMedocs').innerHTML =
+    '<h2 style="margin-top:0;">Premiers secours</h2>' + secours +
+    '<h2>Médicaments de la maison</h2>' +
+    MEDICAMENTS.map(function (m) {
+      return '<div class="carte" data-medoc="' + m.id + '" style="cursor:pointer;"><b>💊 ' + m.nom + '</b><p class="petit" style="margin:4px 0 0;">' + m.indication + '</p></div>';
+    }).join('');
 }
 
 function ouvrirFiche(id) {
@@ -494,8 +577,9 @@ var pageActuelle = 'accueil';
 
 function allerA(page) {
   if (page === pageActuelle) { window.scrollTo(0, 0); return; }
-  /* En quittant un onglet, on efface recherches et sélections */
-  if (pageActuelle === 'symptomes' && page !== 'symptomes') resetSymptomes();
+  /* v1.1 : on NE remet plus à zéro la sélection de symptômes ni la durée
+     en changeant d'onglet — la famille revient et retrouve ce qu'elle
+     avait coché. Seul le bouton « Tout décocher » efface. */
   if (pageActuelle === 'journal' && page !== 'journal') {
     $('rechercheJournal').value = '';
     rendreJournal();
@@ -622,10 +706,21 @@ window.addEventListener('scroll', function () {
 
 /* ================= Délégation : un seul écouteur pour tout ================= */
 document.addEventListener('click', function (e) {
-  var el = e.target.closest('[data-page],[data-medoc],[data-action]');
+  var el = e.target.closest('[data-page],[data-medoc],[data-action],[data-sym]');
   if (!el) return;
   if (el.dataset.page) { allerA(el.dataset.page); return; }
   if (el.dataset.medoc) { ouvrirFiche(el.dataset.medoc); return; }
+  /* v1.1 : les chips « symptômes fréquents » sont des boutons —
+     on les coche / décoche ici (les vraies cases passent par change). */
+  if (el.dataset.sym && el.tagName === 'BUTTON') {
+    var idSym = el.dataset.sym;
+    if (coches.has(idSym)) coches.delete(idSym); else coches.add(idSym);
+    construireListeSymptomes();
+    rendreChips();
+    majCompteur();
+    sauverSymptomes();
+    return;
+  }
   var action = el.dataset.action;
   if (action === 'analyser') analyser();
   else if (action === 'basculerTheme') basculerTheme();
@@ -647,8 +742,11 @@ document.addEventListener('change', function (e) {
   if (t.matches('[data-sym]')) {
     if (t.checked) coches.add(t.dataset.sym); else coches.delete(t.dataset.sym);
     majCompteur();
+    rendreChips();
+    sauverSymptomes();          /* v1.1 : sélection gardée dans le téléphone */
   } else if (t.id === 'dureeSymptomes') {
     dureeSymptomes = t.value;
+    sauverSymptomes();          /* v1.1 */
   } else if (t.id === 'pSexe') {
     majBlocGrossesse();
   }
@@ -663,7 +761,9 @@ document.addEventListener('input', function (e) {
 function demarrer() {
   appliquerTheme();
   $('dateJour').textContent = '📅 ' + dateLisible(new Date().toISOString().slice(0, 10));
+  restaurerSymptomes();        /* v1.1 : on rouvre sur ce qui était coché */
   construireListeSymptomes();
+  rendreChips();
   rendreAccueil();
   rendreMedocs();
   rendreJournal();

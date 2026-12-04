@@ -8,7 +8,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1.1">
 </head>
 <body>
 
@@ -37,7 +37,7 @@
       </div>
       <div class="disclaimer">
         ⚠️ Outil familial d'orientation — ne remplace pas l'avis d'un médecin. En cas de doute, consultez un professionnel de santé.
-        <small style="display:block;margin-top:6px;">Salama v1.0</small>
+        <small style="display:block;margin-top:6px;">Salama v1.1 — bonus offert aux membres Tsiky</small>
       </div>
     </section>
 
@@ -50,6 +50,7 @@
         <option value="plus3">Depuis plus de 3 jours</option>
       </select>
       <div id="compteurSymptomes" class="petit" style="margin:8px 0;"></div>
+      <div id="chipsFrequentes"></div>
       <div id="listeSymptomes"></div>
       <div id="aucunSymptome">Aucun symptôme ne correspond à ta recherche.</div>
       <button id="btnToutDecocher" data-action="toutDecocher" style="background:var(--champ);color:var(--texte2);border:1.5px solid var(--bord);box-shadow:none;margin-top:8px;">Tout décocher</button>
@@ -117,8 +118,8 @@
     /* Rapporteur d'erreurs : affiche un message clair si le code plante */
     window.addEventListener('error', function (e) { alert('Salama — problème détecté :\n' + e.message + '\n(ligne ' + e.lineno + ')'); });
   </script>
-  <script src="data.js"></script>
+  <script src="data.js?v=1.1"></script>
   <script src="activation.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=1.1"></script>
 </body>
 </html>

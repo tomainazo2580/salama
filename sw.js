@@ -1,5 +1,5 @@
-/* SALAMA — Service Worker (v0.22) */
-var CACHE = 'salama-v27';
+/* SALAMA — Service Worker (v0.23 — v1.1 : peau, grossesse, mots, secours) */
+var CACHE = 'salama-v28';
 var FICHIERS = [
   './',
   'index.html',

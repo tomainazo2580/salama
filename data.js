@@ -1,3 +1,12 @@
+// ============================================================
+//   SALAMA — data.js v1.1 (04/12/2026)
+//   v1.1 : maladies de peau (gale, teigne, mycose de peau, impétigo),
+//   vers intestinaux, drapeaux rouges grossesse, différenciation
+//   mycose/vaginose, exposé eau douce qui pèse enfin, antibiotiques
+//   usuels en INDICATION SEULEMENT (champ antibio, jamais de dose).
+//   Décision de Binou : Salama devient le bonus des membres Tsiky.
+// ============================================================
+
 // ================= SYMPTÔMES =================
 const categoriesSymptomes = [
   {
@@ -72,6 +81,7 @@ const categoriesSymptomes = [
       { id: "selles_sang", nom: "Sang dans les selles" },
       { id: "douleur_defecation", nom: "Douleur en allant à la selle" },
       { id: "demangeaisons_anus", nom: "Démangeaisons anales" },
+      { id: "vers_selles", nom: "Vers visibles dans les selles" },
       { id: "bouche_seche", nom: "Bouche sèche" }
     ]
   },
@@ -92,7 +102,10 @@ const categoriesSymptomes = [
       { id: "vesicules_genitales", nom: "Boutons / vésicules génitales" },
       { id: "douleur_bassin", nom: "Douleur du bas-ventre (hors règles)" },
       { id: "douleur_testicule", nom: "Douleur d'un testicule" },
-      { id: "gonflement_testicule", nom: "Testicule gonflé" }
+      { id: "gonflement_testicule", nom: "Testicule gonflé" },
+      { id: "pertes_blanches_grumeleuses", nom: "Pertes blanches épaisses (comme du lait caillé)" },
+      { id: "pertes_odeur_forte", nom: "Pertes malodorantes (odeur forte de poisson)" },
+      { id: "saignement_vaginal", nom: "Saignement hors règles ou pendant la grossesse" }
     ]
   },
   {
@@ -113,7 +126,12 @@ const categoriesSymptomes = [
       { id: "ventre_gonfle", nom: "Ventre anormalement gonflé (liquide)" },
       { id: "demangeaisons_corps", nom: "Démangeaisons généralisées" },
       { id: "raideur_cou", nom: "Raideur de la nuque" },
-      { id: "plaie_infectee", nom: "Plaie ou bouton devenu chaud, rouge et douloureux" }
+      { id: "plaie_infectee", nom: "Plaie ou bouton devenu chaud, rouge et douloureux" },
+      { id: "demangeaisons_nuit", nom: "Démangeaisons fortes la nuit" },
+      { id: "sillons_gale", nom: "Petits sillons ou boutons entre les doigts, poignets, aisselles" },
+      { id: "croûtes_jaunes", nom: "Croûtes jaunes / dorées autour de la bouche ou du nez" },
+      { id: "plaques_teigne", nom: "Plaques rondes sur le cuir chevelu avec cheveux cassés" },
+      { id: "plis_mycose", nom: "Rougeurs qui démangent dans les plis ou entre les orteils" }
     ]
   },
   {
@@ -130,7 +148,8 @@ const categoriesSymptomes = [
     nom: "🌾 Expositions",
     symptomes: [
       { id: "morsure_griffure", nom: "Morsure ou griffure d'animal (chien, chat, rat...)" },
-      { id: "baignade_eau_douce", nom: "Baignade ou travail en eau douce (rivière, rizière, lac)" }
+      { id: "baignade_eau_douce", nom: "Baignade ou travail en eau douce (rivière, rizière, lac)" },
+      { id: "famille_demangeaisons", nom: "Des proches qui grattent aussi (démangeaisons dans la famille)" }
     ]
   }
 ];
@@ -156,7 +175,19 @@ const drapeauxRouges = [
   { // ✔️ v0.22 — Madagascar
     id: "peste_bubon", nom: "🚨 Fièvre + ganglion gonflé et très douloureux",
     message: "Urgence — va immédiatement au centre de santé, surtout de septembre à avril (saison des pluies) : un ganglion très douloureux (aine, aisselle, cou) avec fièvre brutale doit être traité dans les heures qui suivent. Les antibiotiques sont efficaces s'ils sont pris tôt.",
-    symptomes: ["ganglions", "fievre"] }
+    symptomes: ["ganglions", "fievre"] },
+  { // ✔️ v1.1 — grossesse (ne sort que si le profil actif est en grossesse)
+    id: "grossesse_saignement", nom: "🚨 Grossesse + saignement",
+    message: "URGENCE — Va au centre de santé tout de suite, même si le saignement est faible : une femme enceinte qui saigne doit être examinée le jour même.",
+    symptomes: ["saignement_vaginal"], si_grossesse: true },
+  { // ✔️ v1.1
+    id: "grossesse_fievre", nom: "🚨 Grossesse + fièvre",
+    message: "Consulte LE JOUR MÊME : le paludisme et les infections frappent deux fois (toi et le bébé) pendant la grossesse. Le test au centre de santé est sans danger pour le bébé.",
+    symptomes: ["fievre"], si_grossesse: true },
+  { // ✔️ v1.1
+    id: "grossesse_oedemes", nom: "🚨 Grossesse + visage ou mains gonflés + mal de tête fort",
+    message: "URGENCE — Ça peut être une tension dangereuse (prééclampsie). Va à l'hôpital immédiatement, même si tu te sens autrement bien.",
+    symptomes: ["oedemes", "mal_tete"], si_grossesse: true }
 ];
 // ================= MALADIES =================
 const TROUBLES = [
@@ -179,7 +210,8 @@ const TROUBLES = [
     symptomes: { fievre: 3, frissons: 3, sueurs_nocturnes: 2, sueurs: 2, mal_tete: 2, fatigue: 2, nausees: 1, vomissements: 1, douleurs_musculaires: 1 },
     conseils: ["Va faire un test (TDR) au centre de santé dès que possible, même si la fièvre baisse", "Bois beaucoup d'eau", "Dors sous moustiquaire imprégnée"],
     consulter: "TOUJOURS consulter rapidement : le paludisme peut devenir grave. URGENCE pour un enfant, une femme enceinte, confusion ou vomissements répétés.",
-    medocs: ['paracetamol'] },
+    medocs: ['paracetamol'],
+    antibio: "Antipaludiques (ACT) du centre de santé — UNIQUEMENT après un test positif : jamais tout seul, jamais pour « essayer »." },
   { id: 'gastro', nom: 'Gastro-entérite',
     symptomes: { nausees: 3, vomissements: 3, diarrhee: 3, mal_ventre: 2, perte_appetit: 2, fievre: 1, fatigue: 1 },
     conseils: ["Boire en petites gorgées très régulières (SRO)", 'Manger léger : riz, carottes, bananes', 'Bien se laver les mains (très contagieux)'],
@@ -279,16 +311,18 @@ const TROUBLES = [
     symptomes: { fievre: 3, mal_tete: 2, mal_ventre: 2, constipation: 1, diarrhee: 1, fatigue: 2, perte_appetit: 2 },
     conseils: ["Consulte rapidement : une prise de sang est nécessaire", "Bois beaucoup d'eau", "Ne cuisine pas pour les autres et lave bien tes mains (transmission par l'eau et les aliments)"],
     consulter: "TOUJOURS consulter : nécessite des antibiotiques sur ordonnance. Fièvre qui monte par paliers pendant plusieurs jours.",
-    medocs: ['paracetamol'] },
+    medocs: ['paracetamol'],
+    antibio: "Antibiotique du médecin après prise de sang (souvent ciprofloxacine ou azithromycine selon l'âge) — le traitement complet, jusqu'au bout." },
   { // ✔️ v0.22
     id: 'amibiase', nom: 'Amibiase (dysenterie)',
     symptomes: { diarrhee: 3, selles_sang: 2, mal_ventre: 2, fievre: 1, fatigue: 1, perte_appetit: 1 },
     conseils: ["Consulte pour un examen des selles : il faut des antibiotiques spécifiques (pas les mêmes que pour la gastro)", "Réhydrate-toi bien (SRO)", "Bois de l'eau bouillie ou traitée, lave-toi les mains"],
     consulter: "TOUJOURS consulter, surtout si sang ou glaires dans les selles.",
-    medocs: ['sro'] },
+    medocs: ['sro'],
+    antibio: "Métronidazole prescrit par le médecin — finir le traitement même si ça va mieux." },
   { // ✔️ v0.22
     id: 'bilharziose', nom: 'Bilharziose (eau douce)',
-    symptomes: { baignade_eau_douce: 0, sang_urines: 2, urines_troubles: 1, mal_ventre: 1, fatigue: 1, diarrhee: 1 },
+    symptomes: { baignade_eau_douce: 1, sang_urines: 2, urines_troubles: 1, mal_ventre: 1, fatigue: 1, diarrhee: 1 },
     conseils: ["Très fréquente après baignade ou travail en eau douce (rivière, rizière, lac)", "Consulte pour un examen d'urines ou de selles : le traitement (praziquantel) est simple", "Évite de te baigner en eau douce stagnante"],
     consulter: "Sang dans les urines d'un enfant ayant nagé en rivière : pense à la bilharziose et consulte un centre de santé.",
     medocs: [] },
@@ -303,7 +337,39 @@ const TROUBLES = [
     symptomes: { plaie_infectee: 3, fievre: 1, ganglions: 1 },
     conseils: ["Ne perce pas et ne presse pas le bouton ou la plaie", "Compresses chaudes humides plusieurs fois par jour pour aider à mûrir", "Garde propre et couvert, lave tes mains après"],
     consulter: "Si fièvre, rougeur qui s'étend vite, ou zone chaude et très douloureuse : consulte (incision + antibiotiques possibles).",
-    medocs: ['paracetamol', 'antiseptique'] },
+    medocs: ['paracetamol', 'antiseptique'],
+    antibio: "Pommade antibiotique ou antibiotique oral si le CSB incise l'abcès — ne perce jamais tout seul." },
+  { // ✔️ v1.1 — maladies de peau très courantes à Madagascar
+    id: 'gale', nom: 'Gale (démangeaisons la nuit)',
+    symptomes: { demangeaisons_nuit: 3, sillons_gale: 3, famille_demangeaisons: 2, eruption: 1, demangeaisons: 1 },
+    conseils: ["Lotion anti-gale de la pharmacie (benzoate de benzyle) : demande la posologie au comptoir et applique du COU aux PIEDS le soir", "⚠️ Traiter TOUTE LA FAMILLE le même jour, sinon ça repart en boucle", "Laver draps, couvertures et vêtements à l'eau chaude ; couper les ongles courts"],
+    consulter: "Bébé de moins de 2 ans ou femme enceinte : ne pas mettre de lotion sans avis du CSB. Si la peau devient infectée (chaude, jaune, fièvre) : consulte.",
+    medocs: [] },
+  { // ✔️ v1.1
+    id: 'impetigo', nom: 'Impétigo (croûtes jaunes)',
+    symptomes: { croûtes_jaunes: 3, plaie_infectee: 2, eruption: 1 },
+    conseils: ["Très contagieux : serviette et drap séparés, ne pas gratter", "Laver doucement à l'eau et au savon, puis antiseptique", "Les boutons guérissent bien si traités tôt"],
+    consulter: "Consulter le CSB ou la pharmacie : une pommade spéciale est souvent nécessaire. URGENCE si fièvre ou plaies qui s'étendent vite.",
+    medocs: ['antiseptique'],
+    antibio: "Pommade antibiotique locale (mupirocine) sur avis médical — plus contagieux 48 h après le début du traitement." },
+  { // ✔️ v1.1
+    id: 'teigne', nom: 'Teigne (plaques sur le cuir chevelu)',
+    symptomes: { plaques_teigne: 3, demangeaisons: 1, eruption: 1 },
+    conseils: ["Ne pas partager peigne, chapeau, serviette ou taie d'oreiller", "Les chats et chiens du quartier portent souvent la teigne sans se montrer malades", "Laver les draps et les peignes de toute la famille"],
+    consulter: "Consulter le CSB ou la pharmacie : la teigne du cuir chevelu demande souvent un traitement par voie orale, pas seulement une pommade. Finir le traitement même si les plaques disparaissent.",
+    medocs: [] },
+  { // ✔️ v1.1
+    id: 'mycose_peau', nom: 'Mycose de la peau (plis, orteils)',
+    symptomes: { plis_mycose: 3, demangeaisons: 2, eruption: 1 },
+    conseils: ["Sécher BIEN les plis et entre les orteils après la douche", "Crème antifongique de la pharmacie (clotrimazole) : continuer encore 1-2 semaines après disparition", "Éviter les sous-vêtements ou chaussettes qui restent humides"],
+    consulter: "Si ça ne part pas au bout de 2 semaines, ou si ça s'étend au visage : consulter.",
+    medocs: [] },
+  { // ✔️ v1.1
+    id: 'vers_intestinaux', nom: 'Vers intestinaux', age_min: 2,
+    symptomes: { demangeaisons_anus: 3, vers_selles: 3, mal_ventre: 2, perte_appetit: 1, paleur: 1 },
+    conseils: ["Comprimé contre les vers de la pharmacie (albendazole ou mébendazole) : la dose dépend de l'âge", "⚠️ Traiter TOUTE LA FAMILLE en même temps, et refaire tous les 6 mois", "Laver les mains avant de manger, ongles courts, bien laver fruits et légumes"],
+    consulter: "⛔ Enfant de moins de 2 ans ou grossesse : pas de comprimé anti-vers sans avis du CSB. Si maigrit, ventre gonflé ou fatigue forte : consulter (malnutrition possible).",
+    medocs: [] },
   { id: 'angine_bacterienne', nom: 'Angine bactérienne',
     symptomes: { mal_gorge: 3, fievre: 3, ganglions: 2, ganglions_cou: 2, deglutition: 2, taches_blanches_gorge: 2, mal_tete: 1 },
     conseils: ["Repos, boire des boissons tièdes", "Gargarisme d'eau salée tiède"],
@@ -420,13 +486,13 @@ const TROUBLES = [
     consulter: "Consulter pour une glycémie (prise de sang) : ces signes nécessitent un dépistage.",
     medocs: [] },
   { id: 'mycose_vaginale', nom: 'Mycose vaginale', sexe: 'f', age_min: 10, age_max: 55,
-    symptomes: { pertes_anormales: 3, demangeaisons_intimes: 3 },
+    symptomes: { pertes_anormales: 2, pertes_blanches_grumeleuses: 3, demangeaisons_intimes: 3, brulures_urines: 1 },
     conseils: ["Porte des sous-vêtements en coton", "Évite les savons agressifs", "Si fièvre ou douleur du bas-ventre : consulte rapidement"],
     consulter: "Pharmacien ou médecin pour traitement local.",
     medocs: [],
     antibio: "Traitement local antifongique (ovule/crème) sur conseil du pharmacien ou médecin." },
   { id: 'vaginose', nom: 'Vaginose bactérienne', sexe: 'f', age_min: 10, age_max: 55,
-    symptomes: { pertes_anormales: 3 },
+    symptomes: { pertes_anormales: 2, pertes_odeur_forte: 3, demangeaisons_intimes: 1 },
     conseils: ["Ne pas faire de douche vaginale", "Consulter pour diagnostic et traitement"],
     consulter: "Médecin pour antibiotique local.",
     medocs: [],
@@ -602,4 +668,30 @@ const MEDICAMENTS = [
     alertes: ['Ne pas avaler, usage externe uniquement'],
     allergie_mots: ['chlorhexidine', 'biseptine', 'iode', 'betadine'],
     interactions: [] }
+];
+
+// ================= PREMIERS SECOURS (v1.1) =================
+/* Conseils d'urgence immédiate affichés en haut de la page Médicaments.
+   Textes volontairement simples : les gestes qui sauvent, puis le CSB. */
+const PREMIERS_SECOURS = [
+  { titre: '🔥 Brûlure',
+    lignes: [
+      "Passe la brûlure sous l'eau fraîche (pas glacée) pendant 15 minutes.",
+      'Ne perce PAS les cloques. Pas de dentifrice, huile ou tomate dessus.',
+      "Couvre d'un linge propre qui ne colle pas.",
+      "Va au CSB si : plus grand que la paume de la main, visage / mains / articulations, ou un enfant."
+    ] },
+  { titre: '🩹 Plaie sale',
+    lignes: [
+      "Lave-toi les mains, puis lave la plaie à l'eau claire et au savon.",
+      'Sèche en tapotant, couvre d\'un linge propre.',
+      "Va au CSB le jour même si : plaie profonde, sale (terre, rouille), ou causée par un objet rouillé (rappel tétanos possible)."
+    ] },
+  { titre: '⚡ Enfant qui convulse (avec fièvre)',
+    lignes: [
+      "Couche l'enfant sur le côté, dans un endroit sûr (pas sur une table).",
+      'Ne mets RIEN dans sa bouche, ne le retiens pas.',
+      'Chronomètre la durée et garde ton calme : la plupart s\'arrêtent seules en 1-2 minutes.',
+      'Va au centre de santé dès que ça s\'arrête — et tout de suite si ça dépasse 5 minutes.'
+    ] }
 ];

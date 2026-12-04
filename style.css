@@ -375,3 +375,59 @@ footer, .disclaimer, #disclaimer {
   color: var(--texte2);
   margin-top: 18px;
 }
+
+/* ---------- v1.1 : rangée de symptômes fréquents ---------- */
+#chipsFrequentes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.chip {
+  background: var(--carte);
+  color: var(--texte);
+  border: 1.5px solid var(--bord);
+  box-shadow: none;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+.chip-actif {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+/* ---------- v1.1 : badge neutre (piste à explorer) ---------- */
+.badge-gris {
+  background: #ece5d6;
+  color: #55503f;
+}
+body.sombre .badge-gris {
+  background: #47402f;
+  color: #cfc4ab;
+}
+
+/* ---------- v1.1 : drapeaux rouges plus imposants ---------- */
+#resultats .carte.grave {
+  border-left: 6px solid var(--terre);
+  background: rgba(176, 90, 54, 0.10);
+}
+#resultats .carte.grave h3 { color: var(--terre); }
+body.sombre #resultats .carte.grave { background: rgba(208, 112, 74, 0.14); }
+
+/* ---------- v1.1 : traitement médical habituel (indication seule) ---------- */
+.traitement {
+  background: rgba(217, 130, 43, 0.10);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.85rem;
+  margin: 10px 0 2px;
+}
+
+/* ---------- v1.1 : cartes premiers secours ---------- */
+.carte.secours {
+  border-left: 5px solid var(--ambre);
+}
+.carte.secours h3 { color: var(--ambre); }
