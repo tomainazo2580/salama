@@ -1,5 +1,11 @@
 /* ============================================================
-   SALAMA — app.js (v1.3)
+   SALAMA — app.js (v1.4)
+   v1.4 : écran allégé (la bannière « Installer », la barre de
+   recherche et le bouton « remonter ⬆ » partent — Salama vit
+   maintenant dans Tsiky), raccourcis symptômes légendés, résultats
+   PLIABLES : chaque piste montre d'abord À QUOI elle correspond
+   (symptômes cochés), les conseils et médicaments se déplient
+   d'une touche — rien n'est supprimé, c'est juste plié.
    v1.3 : photos d'exemple libres de droits pour les maladies de peau
    (Wikimedia Commons : gale, impétigo, teigne, mycose) dans les
    résultats — l'aspect se compare, la confirmation reste au centre.
@@ -121,28 +127,15 @@ function restaurerSymptomes() {
 }
 
 function construireListeSymptomes() {
-  var q = sansAccents($('rechercheSymptomes').value);
-  var mots = q.split(/\s+/).filter(Boolean);
   var html = '';
-  var total = 0;
   categoriesSymptomes.forEach(function (cat) {
-    var titreCible = sansAccents(cat.nom);
-    var catMatch = mots.every(function (m) { return titreCible.indexOf(m) !== -1; });
-    var visibles = cat.symptomes.filter(function (s) {
-      if (catMatch) return true;
-      var cible = sansAccents(s.nom);
-      return mots.every(function (m) { return cible.indexOf(m) !== -1; });
-    });
-    if (!visibles.length) return;
-    total += visibles.length;
     html += '<h3>' + cat.nom + '</h3>';
-    visibles.forEach(function (s) {
+    cat.symptomes.forEach(function (s) {
       var coche = coches.has(s.id) ? ' checked' : '';
       html += '<label><input type="checkbox" data-sym="' + s.id + '"' + coche + '> ' + s.nom + '</label>';
     });
   });
   $('listeSymptomes').innerHTML = html;
-  $('aucunSymptome').classList.toggle('visible', total === 0);
   majCompteur();
 }
 
@@ -182,7 +175,6 @@ function resetSymptomes() {
   coches.clear();
   dureeSymptomes = 'aujourdhui';
   $('dureeSymptomes').value = 'aujourdhui';
-  $('rechercheSymptomes').value = '';
   $('resultats').innerHTML = '';
   construireListeSymptomes();
 }
@@ -262,9 +254,24 @@ function analyser() {
     html += '<div class="carte info"><p>Pas de piste assez nette avec ces symptômes. Ajoute d\'autres symptômes ou consulte un centre de santé.</p></div>';
   }
   var unSeul = ids.length === 1;
-  top.forEach(function (s) {
+  /* v1.4 : le nom de chaque symptôme, pour expliquer les pistes */
+  var nomsSymptomes = {};
+  categoriesSymptomes.forEach(function (cat) {
+    cat.symptomes.forEach(function (s) { nomsSymptomes[s.id] = s.nom; });
+  });
+  top.forEach(function (s, rang) {
     var conf = libelleConfiance(s.pct, unSeul);
     html += '<div class="carte"><h3>' + echapper(s.t.nom) + ' <span class="badge ' + conf.classe + '">' + conf.texte + '</span></h3>';
+    /* v1.4 : d'abord POURQUOI cette piste sort — les symptômes cochés
+       qui la concernent, du plus fort au plus léger. */
+    var points = [];
+    for (var sid in s.t.symptomes) {
+      if (ids.indexOf(sid) !== -1) points.push({ nom: nomsSymptomes[sid] || sid, poids: s.t.symptomes[sid] });
+    }
+    points.sort(function (a, b) { return b.poids - a.poids; });
+    if (points.length) {
+      html += '<p class="pourquoi">✔ ' + points.slice(0, 5).map(function (pt) { return echapper(pt.nom); }).join(' · ') + '</p>';
+    }
     /* v1.3 : photo d'exemple libre de droits (Wikimedia Commons) —
        pour comparer l'aspect ; jamais une preuve, le CSB confirme. */
     if (s.t.photo) {
@@ -273,26 +280,33 @@ function analyser() {
         + '<figcaption>📸 ' + s.t.photo_legende
         + '<small>Photo d\'exemple : l\'aspect varie d\'une personne à l\'autre. ' + s.t.photo_credit + '</small></figcaption></figure>';
     }
-    if (s.t.conseils && s.t.conseils.length) {
-      html += '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>';
-    }
-    html += '<p class="petit">👁 ' + s.t.consulter + '</p>';
-    if (s.t.medocs && s.t.medocs.length) {
-      html += s.t.medocs.map(function (id) { return ligneMedoc(id, p); }).join('');
-    }
-    /* v1.1 : le traitement médical habituel, en INDICATION SEULEMENT.
-       Aucune dose, jamais de « va en acheter » : le CSB ou le médecin
-       prescrit, Salama explique ce qui attend normalement. */
-    if (s.t.antibio) {
-      html += '<p class="traitement"><b>Traitement médical habituel :</b> ' + s.t.antibio + ' <span class="badge badge-orange">Sur avis médical — Salama ne les fournit pas</span></p>';
-    }
+    /* v1.4 : conseils, quand consulter, médicaments et traitement
+       habituel — REPLIÉS sous un bouton, sauf la 1re piste (ouverte).
+       Le traitement médical habituel reste en INDICATION SEULEMENT :
+       aucune dose, jamais de « va en acheter » — le CSB prescrit. */
+    var detail = (s.t.conseils && s.t.conseils.length ? '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '')
+      + '<p class="petit">👁 ' + s.t.consulter + '</p>'
+      + (s.t.medocs && s.t.medocs.length ? s.t.medocs.map(function (id) { return ligneMedoc(id, p); }).join('') : '')
+      + (s.t.antibio ? '<p class="traitement"><b>Traitement médical habituel :</b> ' + s.t.antibio + ' <span class="badge badge-orange">Sur avis médical — Salama ne les fournit pas</span></p>' : '');
+    var ouvert = (rang === 0);
+    html += '<button type="button" class="btnRes" data-action="basculerDetail">' + (ouvert ? 'Replier ▴' : 'Conseils et médicaments ▾') + '</button>'
+      + '<div class="detailsRes"' + (ouvert ? '' : ' hidden') + '>' + detail + '</div>';
     html += '</div>';
   });
-  if (top.length) {
-    html += '<div class="disclaimer">Salama oriente, elle ne diagnostique pas : c\'est le centre de santé qui confirme. Et un antibiotique mal pris devient sans effet — jamais sans avis d\'un agent de santé.</div>';
-  }
   res.innerHTML = html;
   res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+/* v1.4 : plier / déplier les détails d'une piste (conseils, médicaments).
+   Rien n'est retiré de l'écran : c'est juste replié pour que le verdict
+   reste court et lisible. */
+function basculerDetail(btn) {
+  var carte = btn.closest('.carte');
+  if (!carte) return;
+  var d = carte.querySelector('.detailsRes');
+  if (!d) return;
+  d.hidden = !d.hidden;
+  btn.textContent = d.hidden ? 'Conseils et médicaments ▾' : 'Replier ▴';
 }
 
 function ligneMedoc(id, p) {
@@ -624,84 +638,7 @@ function appliquerTheme() {
   if (meta) meta.setAttribute('content', sombre ? '#211d17' : '#0e7a5f');
 }
 
-/* ================= Bannière d'installation ================= */
-/* Petite carte d'une ligne, visible sur l'accueil uniquement.
-   Fermée par ✕ → revient au bout de 7 jours.
-   Après une vraie installation → disparaît pour de bon. */
-var promptInstall = null;
-var banniereAutorisee = false;
-var JOURS_RETOUR_BANNIERE = 7;
-var TEXTE_BANNIERE = 'Ajoutez Salama à votre écran d\'accueil.';
-
-window.addEventListener('beforeinstallprompt', function (e) {
-  e.preventDefault();
-  promptInstall = e;
-  var b = $('btnInstaller');
-  if (b && $('banniere').classList.contains('visible')) b.hidden = false;
-});
-window.addEventListener('appinstalled', function () {
-  ecrireCle('salama_installe', 'oui');
-  cacherBanniere();
-});
-
-function verifierDejaInstallee() {
-  if (!navigator.getInstalledRelatedApps) return Promise.resolve(false);
-  return navigator.getInstalledRelatedApps().then(function (apps) {
-    if (apps && apps.length) { ecrireCle('salama_installe', 'oui'); return true; }
-    return false;
-  }).catch(function () { return false; });
-}
-
-function montrerBanniere() {
-  if (!banniereAutorisee) return;
-  var b = $('banniere');
-  if (!b) return;
-  $('btnInstaller').hidden = !promptInstall;
-  b.classList.add('visible');
-}
-function cacherBanniere() {
-  var b = $('banniere');
-  if (b) b.classList.remove('visible');
-}
-function installerApp() {
-  if (promptInstall) {
-    promptInstall.prompt();
-    promptInstall.userChoice.then(function () { promptInstall = null; cacherBanniere(); });
-  } else {
-    /* Pas de popup natif disponible : on montre la marche à suivre quelques
-       secondes dans la bannière elle-même, sans bloquer les boutons. */
-    var t = $('banniereTexte');
-    if (t) {
-      t.textContent = 'Menu ⋮ du navigateur, puis « Installer l\'application ».';
-      setTimeout(function () {
-        var x = $('banniereTexte');
-        if (x) x.textContent = TEXTE_BANNIERE;
-      }, 6000);
-    }
-  }
-}
-function fermerBanniere() {
-  banniereAutorisee = false;
-  ecrireCle('salama_banniere_fermee', Date.now());
-  cacherBanniere();
-}
-function initBanniere() {
-  verifierDejaInstallee().then(function (deja) {
-    if (deja) return;
-    if (lireCle('salama_installe', '') === 'oui') return;
-    var fermee = lireCle('salama_banniere_fermee', '');
-    if (fermee) {
-      /* Ancienne version ('oui') → convertie en fermeture vieille de 8 jours :
-         la bannière se ré-affiche une fois pour montrer la nouvelle version. */
-      var ts = (fermee === 'oui') ? (Date.now() - (JOURS_RETOUR_BANNIERE + 1) * 24 * 3600 * 1000) : parseInt(fermee, 10);
-      if (isNaN(ts) || (Date.now() - ts) < JOURS_RETOUR_BANNIERE * 24 * 3600 * 1000) return;
-    }
-    banniereAutorisee = true;
-    setTimeout(montrerBanniere, 1200);
-  });
-}
-
-/* ================= Hors ligne + remonter ================= */
+/* ================= Hors ligne ================= */
 function majHorsLigne() {
   var h = $('horsLigne');
   if (!h) return;
@@ -710,10 +647,6 @@ function majHorsLigne() {
   window.addEventListener('offline', maj);
   maj();
 }
-
-window.addEventListener('scroll', function () {
-  $('btnRemonter').style.display = (window.scrollY > 400) ? 'block' : 'none';
-});
 
 /* ================= Délégation : un seul écouteur pour tout ================= */
 document.addEventListener('click', function (e) {
@@ -743,9 +676,7 @@ document.addEventListener('click', function (e) {
   else if (action === 'supprimerProfil') supprimerProfil(parseInt(el.dataset.idx, 10));
   else if (action === 'choisirGrossesse') choisirGrossesse(el.dataset.val === 'oui');
   else if (action === 'retourMedocs') retourMedocs();
-  else if (action === 'installer') installerApp();
-  else if (action === 'fermerBanniere') fermerBanniere();
-  else if (action === 'remonter') window.scrollTo({ top: 0, behavior: 'smooth' });
+  else if (action === 'basculerDetail') basculerDetail(el);
 });
 
 document.addEventListener('change', function (e) {
@@ -764,7 +695,6 @@ document.addEventListener('change', function (e) {
 });
 
 document.addEventListener('input', function (e) {
-  if (e.target.id === 'rechercheSymptomes') construireListeSymptomes();
   if (e.target.id === 'rechercheJournal') rendreJournal();
 });
 
@@ -782,7 +712,6 @@ function demarrer() {
   majBlocGrossesse();
   majHorsLigne();
   $('formProfil').addEventListener('submit', enregistrerProfil);
-  initBanniere();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   }

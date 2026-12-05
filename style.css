@@ -1,9 +1,10 @@
 /* ==============================================
-   SALAMA — style.css v1.0
+   SALAMA — style.css (v1.4)
    Design B « Chaleur malgache »
    vert #0e7a5f · ambre #d9822b · terre cuite #b05a36
    vert rizière #7a9d54 · fond crème #faf6ee
-   Filigrane retiré — ombres ajoutées
+   v1.4 : bannière install, barre de recherche symptômes et bouton
+   « remonter » retirés ; résultats pliables (.pourquoi/.btnRes)
    ============================================== */
 
 /* ---------- Couleurs (mode clair) ---------- */
@@ -222,30 +223,6 @@ nav button.active, nav button.actif {
 }
 #page-accueil .disclaimer { margin-top: auto; }
 
-/* ---------- Bannière d'installation (petite carte, accueil uniquement) ---------- */
-#banniere {
-  display: none;
-  align-items: center;
-  gap: 8px;
-  background: var(--carte);
-  border: 1px solid var(--bord);
-  border-radius: 12px;
-  padding: 8px 10px;
-  margin-bottom: 14px;
-  box-shadow: var(--ombre);
-}
-#banniere.visible, #banniere.show, #banniere.montree { display: flex; }
-#banniere p { margin: 0; flex: 1; font-size: 0.85rem; color: var(--texte); }
-#btnInstaller { padding: 7px 14px; font-size: 0.8rem; flex-shrink: 0; }
-#btnFermerBanniere {
-  background: none;
-  color: var(--texte2);
-  box-shadow: none;
-  padding: 6px 8px;
-  font-size: 0.9rem;
-  flex-shrink: 0;
-}
-
 /* ---------- Cartes (listes et résultats) ---------- */
 .carte, #listeJournal > *, #listeMedocs > *, #listeProfils > *, #resultats > * {
   background: var(--carte);
@@ -271,7 +248,7 @@ nav button.active, nav button.actif {
 .badge-vert, .badge-ok { background: var(--riziere); color: #ffffff; }
 
 /* ---------- Symptômes ---------- */
-#rechercheSymptomes, #rechercheJournal { margin-bottom: 12px; background: var(--carte); }
+#rechercheJournal { margin-bottom: 12px; background: var(--carte); }
 #listeSymptomes h3 { margin: 18px 0 8px; font-size: 0.95rem; color: var(--accent); }
 #listeSymptomes label {
   display: flex;
@@ -287,14 +264,6 @@ nav button.active, nav button.actif {
   box-shadow: var(--ombre);
   cursor: pointer;
 }
-#aucunSymptome {
-  display: none;
-  text-align: center;
-  color: var(--texte2);
-  padding: 24px 10px;
-  font-size: 0.95rem;
-}
-#aucunSymptome.visible, #aucunSymptome.actif, #aucunSymptome.show { display: block; }
 
 /* ---------- Profils ---------- */
 #formProfil {
@@ -345,15 +314,6 @@ nav button.active, nav button.actif {
   z-index: 45;
   box-shadow: 0 6px 18px rgba(14, 122, 95, 0.45);
 }
-#btnRemonter {
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border-radius: 50%;
-  font-size: 1.2rem;
-  box-shadow: var(--ombre-forte);
-}
-
 /* ---------- Bandeau hors ligne ---------- */
 #horsLigne {
   display: none;
@@ -458,3 +418,27 @@ body.sombre #resultats .carte.grave { background: rgba(208, 112, 74, 0.14); }
   font-size: 0.72rem;
   opacity: 0.85;
 }
+
+/* ---------- v1.4 : résultats pliables ---------- */
+/* La ligne « ✔ symptômes qui correspondent » reste visible ; les
+   conseils et médicaments attendent derrière le bouton. */
+.pourquoi {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent-fonce);
+}
+body.sombre .pourquoi { color: var(--riziere); }
+.btnRes {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  background: var(--champ);
+  color: var(--accent);
+  border: 1.5px solid var(--bord);
+  box-shadow: none;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  border-radius: 12px;
+}
+.detailsRes { margin-top: 12px; }

@@ -1,5 +1,5 @@
-/* SALAMA — Service Worker (v0.25 — v1.3 : photos d'exemple maladies de peau) */
-var CACHE = 'salama-v30';
+/* SALAMA — Service Worker (v0.26 — v1.4 : écran allégé + résultats pliables) */
+var CACHE = 'salama-v31';
 var FICHIERS = [
   './',
   'index.html',
