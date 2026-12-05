@@ -1,10 +1,11 @@
 /* ==============================================
-   SALAMA — style.css (v1.4)
+   SALAMA — style.css (v1.5)
    Design B « Chaleur malgache »
    vert #0e7a5f · ambre #d9822b · terre cuite #b05a36
    vert rizière #7a9d54 · fond crème #faf6ee
-   v1.4 : bannière install, barre de recherche symptômes et bouton
-   « remonter » retirés ; résultats pliables (.pourquoi/.btnRes)
+   v1.5 : le pli/dépli passe des résultats aux catégories de
+   symptômes — volets <details> qui s'ouvrent sur les cases à
+   cocher ; résultats réaffichés en entier comme avant
    ============================================== */
 
 /* ---------- Couleurs (mode clair) ---------- */
@@ -249,19 +250,61 @@ nav button.active, nav button.actif {
 
 /* ---------- Symptômes ---------- */
 #rechercheJournal { margin-bottom: 12px; background: var(--carte); }
-#listeSymptomes h3 { margin: 18px 0 8px; font-size: 0.95rem; color: var(--accent); }
+
+/* v1.5 : chaque catégorie = un volet. Le titre s'ouvre sur les
+   cases à cocher ; la pastille « N cochés » reste lisible volet fermé. */
+#listeSymptomes details.catSym {
+  background: var(--carte);
+  border-radius: 14px;
+  margin: 0 0 10px;
+  box-shadow: var(--ombre);
+  overflow: hidden;
+}
+#listeSymptomes summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+  list-style: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#listeSymptomes summary::-webkit-details-marker { display: none; }
+.catCompte {
+  background: var(--riziere);
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.catFleche {
+  margin-left: auto;
+  color: var(--texte2);
+  font-size: 0.95rem;
+  transition: transform 0.15s;
+  flex-shrink: 0;
+}
+#listeSymptomes details[open] .catFleche { transform: rotate(90deg); }
+.catCases { padding: 2px 10px 10px; }
 #listeSymptomes label {
   display: flex;
   align-items: center;
   gap: 12px;
-  background: var(--carte);
+  background: var(--champ);
+  border: 1px solid var(--bord);
   border-radius: 12px;
-  padding: 12px 14px;
-  margin: 0 0 8px;
+  padding: 11px 12px;
+  margin: 0 0 6px;
   font-size: 0.95rem;
   font-weight: 500;
   color: var(--texte);
-  box-shadow: var(--ombre);
+  box-shadow: none;
   cursor: pointer;
 }
 
@@ -419,9 +462,7 @@ body.sombre #resultats .carte.grave { background: rgba(208, 112, 74, 0.14); }
   opacity: 0.85;
 }
 
-/* ---------- v1.4 : résultats pliables ---------- */
-/* La ligne « ✔ symptômes qui correspondent » reste visible ; les
-   conseils et médicaments attendent derrière le bouton. */
+/* ---------- v1.4 : ligne « ✔ symptômes qui correspondent » ---------- */
 .pourquoi {
   margin: 6px 0 0;
   font-size: 0.86rem;
@@ -429,16 +470,3 @@ body.sombre #resultats .carte.grave { background: rgba(208, 112, 74, 0.14); }
   color: var(--accent-fonce);
 }
 body.sombre .pourquoi { color: var(--riziere); }
-.btnRes {
-  display: block;
-  width: 100%;
-  margin-top: 10px;
-  background: var(--champ);
-  color: var(--accent);
-  border: 1.5px solid var(--bord);
-  box-shadow: none;
-  padding: 10px 14px;
-  font-size: 0.9rem;
-  border-radius: 12px;
-}
-.detailsRes { margin-top: 12px; }

@@ -1,11 +1,17 @@
 /* ============================================================
-   SALAMA — app.js (v1.4)
+   SALAMA — app.js (v1.5)
+   v1.5 : correction de Binou — le pli/dépli était sur les
+   RÉSULTATS, il fallait le mettre sur la LISTE DES SYMPTÔMES.
+   Donc : les résultats redeviennent COMME AVANT (tout visible
+   directement, plus aucun bouton « Conseils et médicaments ▾ »),
+   et les 9 catégories de symptômes (Général, Respiration, Nez et
+   gorge, Ventre…) deviennent des VOLETS : on touche le titre, les
+   cases à cocher s'ouvrent dessous. Chaque volet fermé affiche le
+   nombre de cases déjà cochées, et l'état ouvert/fermé reste dans
+   le téléphone comme la sélection elle-même.
    v1.4 : écran allégé (la bannière « Installer », la barre de
    recherche et le bouton « remonter ⬆ » partent — Salama vit
-   maintenant dans Tsiky), raccourcis symptômes légendés, résultats
-   PLIABLES : chaque piste montre d'abord À QUOI elle correspond
-   (symptômes cochés), les conseils et médicaments se déplient
-   d'une touche — rien n'est supprimé, c'est juste plié.
+   maintenant dans Tsiky), raccourcis symptômes légendés.
    v1.3 : photos d'exemple libres de droits pour les maladies de peau
    (Wikimedia Commons : gale, impétigo, teigne, mycose) dans les
    résultats — l'aspect se compare, la confirmation reste au centre.
@@ -126,17 +132,66 @@ function restaurerSymptomes() {
   } catch (e) {}
 }
 
+/* v1.5 : l'état ouvert/fermé des volets reste dans le téléphone,
+   comme la sélection de symptômes et la durée. */
+var catsOuvretes = {};
+try {
+  var vCats = JSON.parse(lireCle('salama_cats_ouvertes', '{}'));
+  if (vCats && typeof vCats === 'object') catsOuvretes = vCats;
+} catch (e) { catsOuvretes = {}; }
+
+function sauverCats() {
+  ecrireCle('salama_cats_ouvertes', JSON.stringify(catsOuvretes));
+}
+
+function nbCochesCat(cat) {
+  var n = 0;
+  cat.symptomes.forEach(function (s) { if (coches.has(s.id)) n++; });
+  return n;
+}
+
 function construireListeSymptomes() {
   var html = '';
   categoriesSymptomes.forEach(function (cat) {
-    html += '<h3>' + cat.nom + '</h3>';
+    var ouverte = !!catsOuvretes[cat.nom];
+    var n = nbCochesCat(cat);
+    html += '<details class="catSym" data-cat="' + echapper(cat.nom) + '"' + (ouverte ? ' open' : '') + '>'
+      + '<summary><span>' + cat.nom + '</span>'
+      + '<span class="catCompte"' + (n ? '' : ' hidden') + '>' + n + ' coché' + (n > 1 ? 's' : '') + '</span>'
+      + '<span class="catFleche">▸</span></summary>'
+      + '<div class="catCases">';
     cat.symptomes.forEach(function (s) {
       var coche = coches.has(s.id) ? ' checked' : '';
       html += '<label><input type="checkbox" data-sym="' + s.id + '"' + coche + '> ' + s.nom + '</label>';
     });
+    html += '</div></details>';
   });
   $('listeSymptomes').innerHTML = html;
+  /* L'événement « toggle » ne remonte pas jusqu'à document :
+     on branche l'écouteur sur chaque volet, ici. */
+  document.querySelectorAll('#listeSymptomes details').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      catsOuvretes[d.dataset.cat] = d.open;
+      sauverCats();
+    });
+  });
   majCompteur();
+}
+
+/* v1.5 : les pastilles « N cochés » de chaque volet, tenues à jour. */
+function majBadgesCat() {
+  document.querySelectorAll('#listeSymptomes details').forEach(function (d) {
+    var cat = null;
+    for (var i = 0; i < categoriesSymptomes.length; i++) {
+      if (categoriesSymptomes[i].nom === d.dataset.cat) { cat = categoriesSymptomes[i]; break; }
+    }
+    if (!cat) return;
+    var n = nbCochesCat(cat);
+    var b = d.querySelector('.catCompte');
+    if (!b) return;
+    b.textContent = n + ' coché' + (n > 1 ? 's' : '');
+    b.hidden = (n === 0);
+  });
 }
 
 function majCompteur() {
@@ -259,7 +314,7 @@ function analyser() {
   categoriesSymptomes.forEach(function (cat) {
     cat.symptomes.forEach(function (s) { nomsSymptomes[s.id] = s.nom; });
   });
-  top.forEach(function (s, rang) {
+  top.forEach(function (s) {
     var conf = libelleConfiance(s.pct, unSeul);
     html += '<div class="carte"><h3>' + echapper(s.t.nom) + ' <span class="badge ' + conf.classe + '">' + conf.texte + '</span></h3>';
     /* v1.4 : d'abord POURQUOI cette piste sort — les symptômes cochés
@@ -280,33 +335,25 @@ function analyser() {
         + '<figcaption>📸 ' + s.t.photo_legende
         + '<small>Photo d\'exemple : l\'aspect varie d\'une personne à l\'autre. ' + s.t.photo_credit + '</small></figcaption></figure>';
     }
-    /* v1.4 : conseils, quand consulter, médicaments et traitement
-       habituel — REPLIÉS sous un bouton, sauf la 1re piste (ouverte).
-       Le traitement médical habituel reste en INDICATION SEULEMENT :
-       aucune dose, jamais de « va en acheter » — le CSB prescrit. */
-    var detail = (s.t.conseils && s.t.conseils.length ? '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>' : '')
-      + '<p class="petit">👁 ' + s.t.consulter + '</p>'
-      + (s.t.medocs && s.t.medocs.length ? s.t.medocs.map(function (id) { return ligneMedoc(id, p); }).join('') : '')
-      + (s.t.antibio ? '<p class="traitement"><b>Traitement médical habituel :</b> ' + s.t.antibio + ' <span class="badge badge-orange">Sur avis médical — Salama ne les fournit pas</span></p>' : '');
-    var ouvert = (rang === 0);
-    html += '<button type="button" class="btnRes" data-action="basculerDetail">' + (ouvert ? 'Replier ▴' : 'Conseils et médicaments ▾') + '</button>'
-      + '<div class="detailsRes"' + (ouvert ? '' : ' hidden') + '>' + detail + '</div>';
+    /* v1.5 : conseils, quand consulter, médicaments et traitement
+       habituel AFFICHÉS DIRECTEMENT, comme avant — plus aucun bouton
+       pour plier. Le traitement médical habituel reste en INDICATION
+       SEULEMENT : aucune dose, jamais de « va en acheter » — le CSB
+       prescrit. */
+    if (s.t.conseils && s.t.conseils.length) {
+      html += '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>';
+    }
+    html += '<p class="petit">👁 ' + s.t.consulter + '</p>';
+    if (s.t.medocs && s.t.medocs.length) {
+      html += s.t.medocs.map(function (id) { return ligneMedoc(id, p); }).join('');
+    }
+    if (s.t.antibio) {
+      html += '<p class="traitement"><b>Traitement médical habituel :</b> ' + s.t.antibio + ' <span class="badge badge-orange">Sur avis médical — Salama ne les fournit pas</span></p>';
+    }
     html += '</div>';
   });
   res.innerHTML = html;
   res.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-/* v1.4 : plier / déplier les détails d'une piste (conseils, médicaments).
-   Rien n'est retiré de l'écran : c'est juste replié pour que le verdict
-   reste court et lisible. */
-function basculerDetail(btn) {
-  var carte = btn.closest('.carte');
-  if (!carte) return;
-  var d = carte.querySelector('.detailsRes');
-  if (!d) return;
-  d.hidden = !d.hidden;
-  btn.textContent = d.hidden ? 'Conseils et médicaments ▾' : 'Replier ▴';
 }
 
 function ligneMedoc(id, p) {
@@ -659,7 +706,11 @@ document.addEventListener('click', function (e) {
   if (el.dataset.sym && el.tagName === 'BUTTON') {
     var idSym = el.dataset.sym;
     if (coches.has(idSym)) coches.delete(idSym); else coches.add(idSym);
-    construireListeSymptomes();
+    /* v1.5 : on coche la case DANS son volet sans reconstruire toute
+       la liste — les volets ouverts le restent, le défilement ne bouge pas. */
+    var caseListe = document.querySelector('#listeSymptomes input[data-sym="' + idSym + '"]');
+    if (caseListe) caseListe.checked = coches.has(idSym);
+    majBadgesCat();
     rendreChips();
     majCompteur();
     sauverSymptomes();
@@ -676,7 +727,6 @@ document.addEventListener('click', function (e) {
   else if (action === 'supprimerProfil') supprimerProfil(parseInt(el.dataset.idx, 10));
   else if (action === 'choisirGrossesse') choisirGrossesse(el.dataset.val === 'oui');
   else if (action === 'retourMedocs') retourMedocs();
-  else if (action === 'basculerDetail') basculerDetail(el);
 });
 
 document.addEventListener('change', function (e) {
@@ -684,6 +734,7 @@ document.addEventListener('change', function (e) {
   if (t.matches('[data-sym]')) {
     if (t.checked) coches.add(t.dataset.sym); else coches.delete(t.dataset.sym);
     majCompteur();
+    majBadgesCat();             /* v1.5 : la pastille du volet suit */
     rendreChips();
     sauverSymptomes();          /* v1.1 : sélection gardée dans le téléphone */
   } else if (t.id === 'dureeSymptomes') {

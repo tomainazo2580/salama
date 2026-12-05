@@ -1,5 +1,5 @@
-/* SALAMA — Service Worker (v0.26 — v1.4 : écran allégé + résultats pliables) */
-var CACHE = 'salama-v31';
+/* SALAMA — Service Worker (v0.27 — v1.5 : volets de symptômes, résultats comme avant) */
+var CACHE = 'salama-v32';
 var FICHIERS = [
   './',
   'index.html',
