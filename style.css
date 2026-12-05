@@ -431,3 +431,30 @@ body.sombre #resultats .carte.grave { background: rgba(208, 112, 74, 0.14); }
   border-left: 5px solid var(--ambre);
 }
 .carte.secours h3 { color: var(--ambre); }
+
+/* ---------- v1.3 : photos d'exemple (maladies de peau) ---------- */
+.photoPeau {
+  margin: 10px 0 10px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--bord);
+  background: var(--champ);
+  box-shadow: var(--ombre);
+}
+.photoPeau img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.photoPeau figcaption {
+  padding: 8px 12px;
+  font-size: 0.78rem;
+  color: var(--texte2);
+  line-height: 1.4;
+}
+.photoPeau figcaption small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.72rem;
+  opacity: 0.85;
+}

@@ -1,5 +1,7 @@
 // ============================================================
-//   SALAMA — data.js v1.1 (04/12/2026)
+//   SALAMA — data.js v1.3 (05/12/2026)
+//   v1.3 : photos d'exemple libres de droits (Wikimedia Commons) sur
+//   les 4 maladies de peau — champ photo + photo_legende + photo_credit.
 //   v1.1 : maladies de peau (gale, teigne, mycose de peau, impétigo),
 //   vers intestinaux, drapeaux rouges grossesse, différenciation
 //   mycose/vaginose, exposé eau douce qui pèse enfin, antibiotiques
@@ -341,12 +343,18 @@ const TROUBLES = [
     antibio: "Pommade antibiotique ou antibiotique oral si le CSB incise l'abcès — ne perce jamais tout seul." },
   { // ✔️ v1.1 — maladies de peau très courantes à Madagascar
     id: 'gale', nom: 'Gale (démangeaisons la nuit)',
+    photo: 'photo-gale.jpg',
+    photo_legende: "Petits boutons et sillons sur les mains et les poignets : l'aspect le plus courant de la gale.",
+    photo_credit: "Photo : Dr. Gandikota Raghurama Rao — CC BY 4.0 (Wikimedia Commons)",
     symptomes: { demangeaisons_nuit: 3, sillons_gale: 3, famille_demangeaisons: 2, eruption: 1, demangeaisons: 1 },
     conseils: ["Lotion anti-gale de la pharmacie (benzoate de benzyle) : demande la posologie au comptoir et applique du COU aux PIEDS le soir", "⚠️ Traiter TOUTE LA FAMILLE le même jour, sinon ça repart en boucle", "Laver draps, couvertures et vêtements à l'eau chaude ; couper les ongles courts"],
     consulter: "Bébé de moins de 2 ans ou femme enceinte : ne pas mettre de lotion sans avis du CSB. Si la peau devient infectée (chaude, jaune, fièvre) : consulte.",
     medocs: [] },
   { // ✔️ v1.1
     id: 'impetigo', nom: 'Impétigo (croûtes jaunes)',
+    photo: 'photo-impetigo.jpg',
+    photo_legende: "Plaques rouges et croûtes jaunes autour de la bouche : l'aspect classique de l'impétigo.",
+    photo_credit: "Photo : Masryyy — CC BY-SA 4.0 (Wikimedia Commons)",
     symptomes: { croûtes_jaunes: 3, plaie_infectee: 2, eruption: 1 },
     conseils: ["Très contagieux : serviette et drap séparés, ne pas gratter", "Laver doucement à l'eau et au savon, puis antiseptique", "Les boutons guérissent bien si traités tôt"],
     consulter: "Consulter le CSB ou la pharmacie : une pommade spéciale est souvent nécessaire. URGENCE si fièvre ou plaies qui s'étendent vite.",
@@ -354,12 +362,18 @@ const TROUBLES = [
     antibio: "Pommade antibiotique locale (mupirocine) sur avis médical — plus contagieux 48 h après le début du traitement." },
   { // ✔️ v1.1
     id: 'teigne', nom: 'Teigne (plaques sur le cuir chevelu)',
+    photo: 'photo-teigne.jpg',
+    photo_legende: "Plaque ronde sans cheveux, avec des cheveux cassés, sur le cuir chevelu.",
+    photo_credit: "Photo : CDC — domaine public (Wikimedia Commons)",
     symptomes: { plaques_teigne: 3, demangeaisons: 1, eruption: 1 },
     conseils: ["Ne pas partager peigne, chapeau, serviette ou taie d'oreiller", "Les chats et chiens du quartier portent souvent la teigne sans se montrer malades", "Laver les draps et les peignes de toute la famille"],
     consulter: "Consulter le CSB ou la pharmacie : la teigne du cuir chevelu demande souvent un traitement par voie orale, pas seulement une pommade. Finir le traitement même si les plaques disparaissent.",
     medocs: [] },
   { // ✔️ v1.1
     id: 'mycose_peau', nom: 'Mycose de la peau (plis, orteils)',
+    photo: 'photo-mycose.jpg',
+    photo_legende: "Plaques rondes au bord rouge qui s'étendent sur le corps (teigne du corps).",
+    photo_credit: "Photo : Grook Da Oger — CC BY-SA 3.0 (Wikimedia Commons)",
     symptomes: { plis_mycose: 3, demangeaisons: 2, eruption: 1 },
     conseils: ["Sécher BIEN les plis et entre les orteils après la douche", "Crème antifongique de la pharmacie (clotrimazole) : continuer encore 1-2 semaines après disparition", "Éviter les sous-vêtements ou chaussettes qui restent humides"],
     consulter: "Si ça ne part pas au bout de 2 semaines, ou si ça s'étend au visage : consulter.",

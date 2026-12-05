@@ -1,5 +1,8 @@
 /* ============================================================
-   SALAMA — app.js (v1.1)
+   SALAMA — app.js (v1.3)
+   v1.3 : photos d'exemple libres de droits pour les maladies de peau
+   (Wikimedia Commons : gale, impétigo, teigne, mycose) dans les
+   résultats — l'aspect se compare, la confirmation reste au centre.
    v1.1 : symptômes cochés et durée PERSISTANTS (plus de reset en
    quittant l'onglet), résultats en mots (Très probable / Probable /
    Piste à explorer) au lieu d'un pourcentage trompeur, carte réflexe
@@ -262,6 +265,14 @@ function analyser() {
   top.forEach(function (s) {
     var conf = libelleConfiance(s.pct, unSeul);
     html += '<div class="carte"><h3>' + echapper(s.t.nom) + ' <span class="badge ' + conf.classe + '">' + conf.texte + '</span></h3>';
+    /* v1.3 : photo d'exemple libre de droits (Wikimedia Commons) —
+       pour comparer l'aspect ; jamais une preuve, le CSB confirme. */
+    if (s.t.photo) {
+      html += '<figure class="photoPeau">'
+        + '<img src="' + s.t.photo + '" alt="Photo d\'exemple : ' + echapper(s.t.nom) + '" loading="lazy">'
+        + '<figcaption>📸 ' + s.t.photo_legende
+        + '<small>Photo d\'exemple : l\'aspect varie d\'une personne à l\'autre. ' + s.t.photo_credit + '</small></figcaption></figure>';
+    }
     if (s.t.conseils && s.t.conseils.length) {
       html += '<ul>' + s.t.conseils.map(function (c) { return '<li>' + c + '</li>'; }).join('') + '</ul>';
     }

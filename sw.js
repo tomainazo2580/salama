@@ -1,5 +1,5 @@
-/* SALAMA — Service Worker (v0.24 — v1.2 : accueil épuré, version seule) */
-var CACHE = 'salama-v29';
+/* SALAMA — Service Worker (v0.25 — v1.3 : photos d'exemple maladies de peau) */
+var CACHE = 'salama-v30';
 var FICHIERS = [
   './',
   'index.html',
@@ -9,7 +9,11 @@ var FICHIERS = [
   'activation.js',
   'manifest.json',
   'icon-192.png',
-  'icon-512.png'
+  'icon-512.png',
+  'photo-gale.jpg',
+  'photo-impetigo.jpg',
+  'photo-teigne.jpg',
+  'photo-mycose.jpg'
 ];
 
 self.addEventListener('install', function (e) {
